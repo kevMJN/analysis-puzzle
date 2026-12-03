@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How is an analysis built?</title>
+<style>
+:root{--bg:#F2F3F5;--card:#fff;--ink:#111827;--muted:#4B5563;--line:#C7CBD4;--accent:#7C3AED;--accentd:#5B21B6;--lab:#EEF2FF;--sel:#FDE68A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Inter","Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.35}
+header{background:#fff;border-left:10px solid var(--accent);padding:12px 16px}
+h1{margin:0;font-size:22px;color:var(--accentd)}
+.inst{margin:6px 0 0;color:var(--muted)}
+.inst b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:1fr 270px;gap:12px;padding:12px 16px}
+.board{display:grid;grid-template-columns:120px repeat(3,1fr);gap:6px}
+.head{font-weight:700;font-size:12px;color:var(--muted);text-align:center;padding:2px}
+.cell{min-height:96px;border:2px dashed var(--line);border-radius:8px;background:rgba(255,255,255,.5);display:flex}
+.cell.lab{min-height:96px}
+.cell.target{border-color:var(--accent);background:#F5F3FF}
+.pool{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:8px;max-height:calc(100vh - 150px);overflow-y:auto;position:sticky;top:8px;align-self:start}
+.pool h2{font-size:13px;margin:2px 4px 8px;color:var(--muted)}
+.piece{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 8px;margin:0 0 6px;font-size:12.5px;cursor:pointer;user-select:none;-webkit-user-select:none;width:100%}
+.cell .piece{margin:0}
+.piece.label{background:var(--lab);font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
+.piece.sel{background:var(--sel);border-color:#B45309;box-shadow:0 0 0 2px #F59E0B}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 16px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:#fff;cursor:pointer}
+button.sec{background:#E5E7EB;color:var(--ink)}
+#msg{font-weight:600}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}.pool{position:static;max-height:none}.board{grid-template-columns:90px repeat(3,1fr)}.piece{font-size:12px}}
+</style></head><body>
+<header><h1>How is an analysis built?</h1>
+<p class="inst">Three short analyses have been cut into pieces. <b>Rebuild them:</b> one text from top to bottom in each column, the <b>same parts side by side</b>. Put the six labels on the left. <b>Tap a piece, then tap a place.</b> Tap a placed piece and then the box on the right to take it back.</p></header>
+<div class="bar" style="padding-top:12px"><button id="check">Check</button><button class="sec" id="reset">Start again</button><span id="msg"></span></div>
+<div class="wrap"><div class="board" id="board"></div><div class="pool" id="pool"><h2>Pieces</h2></div></div>
+<script>
+const PIECES = [{"id": "A0", "text": "A", "row": 0, "html": "The article \"Cheap Clothes, Hidden Costs\" deals with the advantages and the hidden costs of fast fashion."}, {"id": "A1", "text": "A", "row": 1, "html": "Although the author admits that cheap clothes have some benefits, the text clearly criticizes fast fashion and wants readers to see the price that the planet and the workers pay."}, {"id": "A2", "text": "A", "row": 2, "html": "To make this criticism convincing, the author relies on figures from well-known organisations."}, {"id": "A3", "text": "A", "row": 3, "html": "For example, the Ellen MacArthur Foundation reports that \"every second, a rubbish truck full of textiles is burned or dumped in a landfill\" (ll. 10 to 11)."}, {"id": "A4", "text": "A", "row": 4, "html": "The image of a full truck every second turns an abstract amount of waste into something the reader can picture, and the name of a respected foundation makes the figure hard to doubt."}, {"id": "A5", "text": "A", "row": 5, "html": "In this way, the evidence supports the author's critical view: the reader can hardly believe that fast fashion is harmless."}, {"id": "B0", "text": "B", "row": 0, "html": "In the article \"Wish You Were Here?\", the writer looks at how cheap flights have changed tourism in Europe."}, {"id": "B1", "text": "B", "row": 1, "html": "The writer takes a balanced position: tourism is presented as a source of income and joy, but also as a burden for popular places."}, {"id": "B2", "text": "B", "row": 2, "html": "This balance is built into the structure of the whole text."}, {"id": "B3", "text": "B", "row": 3, "html": "Almost every paragraph moves from an advantage to a problem, for instance when \"Tourists bring money to Venice\" is followed directly by \"but they also push locals out of their homes\" (ll. 12 to 13)."}, {"id": "B4", "text": "B", "row": 4, "html": "Because both sides appear right next to each other, readers are not pushed towards one opinion and get the impression that nothing is being hidden from them."}, {"id": "B5", "text": "B", "row": 5, "html": "The structure therefore underlines that the writer wants to inform rather than to take sides."}, {"id": "C0", "text": "C", "row": 0, "html": "\"One Language, Many Voices\" is an opinion piece about the role of English as a global language."}, {"id": "C1", "text": "C", "row": 1, "html": "The author is very positive about global English and presents it as a bridge between cultures rather than a threat to them."}, {"id": "C2", "text": "C", "row": 2, "html": "Above all, the author's word choice creates a hopeful picture of English."}, {"id": "C3", "text": "C", "row": 3, "html": "English is called \"a bridge\" and \"a door to the world\" (ll. 4 and 9), while worries about lost languages are described as \"old fears\" (l. 21)."}, {"id": "C4", "text": "C", "row": 4, "html": "These images suggest openness and progress, whereas the phrase \"old fears\" makes critics sound out of date, so readers are encouraged to share the author's optimism."}, {"id": "C5", "text": "C", "row": 5, "html": "Thus the language itself supports the author's positive attitude towards English as a world language."}, {"id": "L0", "label": true, "row": 0, "html": "introduction"}, {"id": "L1", "label": true, "row": 1, "html": "thesis statement"}, {"id": "L2", "label": true, "row": 2, "html": "topic sentence (I)"}, {"id": "L3", "label": true, "row": 3, "html": "quotation (C)"}, {"id": "L4", "label": true, "row": 4, "html": "explanation (E)"}, {"id": "L5", "label": true, "row": 5, "html": "link to thesis (R)"}];
+const ROWS = 6, COLS = 3;
+let state = {}; // pieceId -> "pool" or "r,c" (c = -1 for label column)
+let selected = null;
+const byId = Object.fromEntries(PIECES.map(p => [p.id, p]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let order = [];
+function load(){
+  try { const s = JSON.parse(localStorage.getItem("analysisPuzzle") || "null"); if (s && s.state && s.order) { state = s.state; order = s.order; return; } } catch(e) {}
+  order = shuffle(PIECES.map(p => p.id)); state = {}; order.forEach(id => state[id] = "pool");
+}
+function save(){ try { localStorage.setItem("analysisPuzzle", JSON.stringify({state, order})); } catch(e) {} }
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function pieceEl(id){
+  const p = byId[id]; const e = el("div", "piece" + (p.label ? " label" : "") + (selected === id ? " sel" : ""), p.html);
+  e.onclick = ev => { ev.stopPropagation(); selected = (selected === id) ? null : id; render(); };
+  return e;
+}
+function at(pos){ return Object.keys(state).find(id => state[id] === pos); }
+function place(pos, isLabelCol){
+  if (!selected) return;
+  const p = byId[selected];
+  if (!!p.label !== isLabelCol) { msg(p.label ? "Labels go in the left column." : "Text pieces go in the three text columns."); return; }
+  const other = at(pos); const from = state[selected];
+  if (other) state[other] = from;
+  state[selected] = pos; selected = null; msg(""); save(); render();
+}
+function msg(t){ document.getElementById("msg").textContent = t; }
+function render(){
+  const b = document.getElementById("board"); b.innerHTML = "";
+  ["labels","text 1","text 2","text 3"].forEach(h => b.appendChild(el("div","head",h)));
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = -1; c < COLS; c++) {
+      const pos = r + "," + c; const cell = el("div", "cell" + (c === -1 ? " lab" : "") + (selected ? " target" : ""));
+      const id = at(pos); if (id) cell.appendChild(pieceEl(id));
+      cell.onclick = () => place(pos, c === -1);
+      b.appendChild(cell);
+    }
+  }
+  const pool = document.getElementById("pool"); pool.innerHTML = "<h2>Pieces</h2>";
+  pool.onclick = () => { if (selected && state[selected] !== "pool") { state[selected] = "pool"; selected = null; save(); render(); } };
+  order.filter(id => state[id] === "pool").forEach(id => pool.appendChild(pieceEl(id)));
+}
+document.getElementById("check").onclick = () => {
+  let ok = 0;
+  for (let c = 0; c < COLS; c++) {
+    const ids = []; for (let r = 0; r < ROWS; r++) { const id = at(r + "," + c); if (id) ids.push(id); }
+    const count = {}; ids.forEach(id => count[byId[id].text] = (count[byId[id].text] || 0) + 1);
+    const main = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    for (let r = 0; r < ROWS; r++) { const id = at(r + "," + c); if (id && byId[id].row === r && byId[id].text === main) ok++; }
+  }
+  for (let r = 0; r < ROWS; r++) { const id = at(r + ",-1"); if (id && byId[id].row === r) ok++; }
+  msg(ok === 24 ? "24 of 24 pieces are in the right place. Well done." : ok + " of 24 pieces are in the right place. Talk about the others with your partner.");
+};
+document.getElementById("reset").onclick = () => { try { localStorage.removeItem("analysisPuzzle"); } catch(e) {} selected = null; load(); msg(""); render(); };
+load(); render();
+</script></body></html>
